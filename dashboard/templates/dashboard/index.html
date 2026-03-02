@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Réseau Local</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --card: #16161f;
+      --border: #1e1e2e;
+      --accent: #00e5ff;
+      --accent2: #7c3aed;
+      --accent3: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --font: 'Syne', sans-serif;
+      --mono: 'DM Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grille de fond animée */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Lumière ambiante */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: -10%;
+      width: 60%;
+      height: 60%;
+      background: radial-gradient(ellipse, rgba(124,58,237,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .logo h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .logo span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.2);
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      color: var(--green);
+      font-family: var(--mono);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* SERVER INFO BAR */
+    .server-bar {
+      display: flex;
+      gap: 2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem 1.8rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .server-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .server-item label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .server-item value {
+      font-size: 0.9rem;
+      font-family: var(--mono);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* GRID */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* STAT CARDS */
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .stat-card:hover {
+      border-color: rgba(0,229,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      background: radial-gradient(circle, var(--card-accent, rgba(0,229,255,0.1)) 0%, transparent 70%);
+    }
+
+    .stat-card .icon {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-card .number {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-card .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .stat-card.cyan { --card-accent: rgba(0,229,255,0.12); }
+    .stat-card.cyan .number { color: var(--accent); }
+    .stat-card.purple { --card-accent: rgba(124,58,237,0.12); }
+    .stat-card.purple .number { color: #a78bfa; }
+    .stat-card.amber { --card-accent: rgba(245,158,11,0.12); }
+    .stat-card.amber .number { color: var(--accent3); }
+
+    /* CARDS GÉNÉRIQUES */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+
+    .card-badge {
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      background: rgba(0,229,255,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0,229,255,0.15);
+    }
+
+    /* BARRES DE PROGRESSION */
+    .progress-item {
+      margin-bottom: 1.2rem;
+    }
+
+    .progress-item:last-child { margin-bottom: 0; }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    .progress-label { color: var(--text); }
+    .progress-value { color: var(--muted); font-family: var(--mono); }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .fill-cyan { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+    .fill-amber { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+    /* TÂCHES */
+    .tache-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+      border-radius: 8px;
+      padding-left: 0.5rem;
+    }
+
+    .tache-item:last-child { border-bottom: none; }
+    .tache-item:hover { background: rgba(255,255,255,0.03); }
+
+    .tache-status {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-termine { background: var(--green); }
+    .status-en_cours { background: var(--accent3); animation: pulse 2s infinite; }
+    .status-a_faire { background: var(--muted); }
+
+    .tache-titre {
+      flex: 1;
+      font-size: 0.88rem;
+    }
+
+    .tache-termine .tache-titre {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .priorite-badge {
+      font-size: 0.65rem;
+      font-family: var(--mono);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .p-haute { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+    .p-moyenne { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2); }
+    .p-basse { background: rgba(100,116,139,0.15); color: var(--muted); border: 1px solid rgba(100,116,139,0.2); }
+
+    /* FORMULAIRE TÂCHE */
+    .add-form {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1.2rem;
+    }
+
+    .add-form input, .add-form select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .add-form input:focus, .add-form select:focus {
+      border-color: var(--accent);
+    }
+
+    .add-form input { flex: 1; }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    /* CHAT */
+    .chat-messages {
+      height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      padding-right: 4px;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .chat-msg {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 0.9rem;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chat-msg-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .chat-auteur {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .chat-heure {
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+
+    .chat-texte {
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .chat-ip {
+      font-size: 0.65rem;
+      font-family: var(--mono);
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .chat-form input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-form input:focus { border-color: var(--accent); }
+    .chat-form .input-name { width: 130px; }
+    .chat-form .input-msg { flex: 1; }
+
+    /* HORLOGE */
+    .clock {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .clock-date {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .container { padding: 1rem; }
+      header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+    }
+
+    /* ANIMATIONS D'ENTRÉE */
+    .fade-in {
+      animation: fadeIn 0.5s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    .fade-in:nth-child(1) { animation-delay: 0.05s; }
+    .fade-in:nth-child(2) { animation-delay: 0.1s; }
+    .fade-in:nth-child(3) { animation-delay: 0.15s; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="fade-in">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <h1>LocalNet Dashboard</h1>
+        <span id="server-name">Chargement...</span>
+      </div>
+    </div>
+    <div class="status-badge">
+      <div class="dot"></div>
+      Serveur actif
+    </div>
+  </header>
+
+  <!-- SERVER BAR -->
+  <div class="server-bar fade-in">
+    <div class="server-item">
+      <label>Heure serveur</label>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+    <div class="server-item">
+      <label>Date</label>
+      <value id="server-date">--/--/----</value>
+    </div>
+    <div class="server-item">
+      <label>Adresse IP</label>
+      <value id="server-ip">---.---.---.---</value>
+    </div>
+    <div class="server-item">
+      <label>Système</label>
+      <value id="server-os">---</value>
+    </div>
+    <div class="server-item">
+      <label>Hôte</label>
+      <value id="server-host">---</value>
+    </div>
+  </div>
+
+  <!-- STATS CARDS -->
+  <div class="grid-3 fade-in">
+    <div class="stat-card cyan">
+      <div class="icon">✅</div>
+      <div class="number" id="stat-terminees">0</div>
+      <div class="label">Tâches terminées</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="icon">⚙️</div>
+      <div class="number" id="stat-encours">0</div>
+      <div class="label">En cours</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="icon">📋</div>
+      <div class="number" id="stat-afaire">0</div>
+      <div class="label">À faire</div>
+    </div>
+  </div>
+
+  <!-- GRID PRINCIPALE -->
+  <div class="grid-2">
+
+    <!-- TÂCHES -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <div class="card-title">📌 Gestion des tâches</div>
+        <div class="card-badge" id="total-badge">0 tâches</div>
+      </div>
+
+      <div id="taches-list">
+        <div style="color:var(--muted); font-size:0.85rem; font-family:var(--mono);">Chargement...</div>
+      </div>
+
+      <div class="add-form">
+        <input type="text" id="new-tache" placeholder="Nouvelle tâche..." />
+        <select id="new-priorite">
+          <option value="haute">🔴 Haute</option>
+          <option value="moyenne" selected>🟡 Moyenne</option>
+          <option value="basse">⚪ Basse</option>
+        </select>
+        <button class="btn" onclick="addTache()">+ Ajouter</button>
+      </div>
+    </div>
+
+    <!-- PANEL DROIT -->
+    <div style="display:flex; flex-direction:column; gap:1.2rem;">
+
+      <!-- RESSOURCES -->
+      <div class="card fade-in">
+        <div class="card-header">
+          <div class="card-title">📊 Ressources</div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-header">
+            <span class="progress-label">CPU</span>
+            <span class="progress-value" id="cpu-val">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill fill-cyan" id="cpu-bar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-header">
+            <span class="progress-label">Mémoire</span>
+            <span class="progress-value" id="mem-val">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill fill-amber" id="mem-bar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-header">
+            <span class="progress-label">Tâches complétées</span>
+            <span class="progress-value" id="prog-val">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill fill-cyan" id="prog-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT RÉSEAU -->
+      <div class="card fade-in">
+        <div class="card-header">
+          <div class="card-title">💬 Chat réseau local</div>
+          <div class="card-badge" id="msg-count">0 msg</div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          <div style="color:var(--muted); font-size:0.82rem; font-family:var(--mono); text-align:center; margin-top:2rem;">
+            Aucun message. Soyez le premier !
+          </div>
+        </div>
+
+        <div class="chat-form">
+          <input class="input-name" type="text" id="chat-name" placeholder="Votre nom" />
+          <input class="input-msg" type="text" id="chat-msg" placeholder="Message..." onkeypress="if(event.key==='Enter') sendMsg()" />
+          <button class="btn" onclick="sendMsg()">Envoyer</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Charger les stats serveur
+  async function loadStats() {
+    try {
+      const res = await fetch('/api/stats');
+      const data = await res.json();
+
+      document.getElementById('server-name').textContent = data.serveur;
+      document.getElementById('server-ip').textContent = data.ip;
+      document.getElementById('server-os').textContent = data.os;
+      document.getElementById('server-date').textContent = data.date;
+      document.getElementById('server-host').textContent = data.serveur;
+      document.getElementById('clock').textContent = data.heure;
+
+      document.getElementById('stat-terminees').textContent = data.taches_terminees;
+      document.getElementById('stat-encours').textContent = data.taches_en_cours;
+      document.getElementById('stat-afaire').textContent = data.a_faire;
+
+      document.getElementById('cpu-val').textContent = data.cpu_sim + '%';
+      document.getElementById('cpu-bar').style.width = data.cpu_sim + '%';
+      document.getElementById('mem-val').textContent = data.mem_sim + '%';
+      document.getElementById('mem-bar').style.width = data.mem_sim + '%';
+
+      const pct = data.taches_total > 0 ? Math.round((data.taches_terminees / data.taches_total) * 100) : 0;
+      document.getElementById('prog-val').textContent = pct + '%';
+      document.getElementById('prog-bar').style.width = pct + '%';
+    } catch(e) {
+      console.error('Erreur stats', e);
+    }
+  }
+
+  // Charger les tâches
+  async function loadTaches() {
+    try {
+      const res = await fetch('/api/taches');
+      const taches = await res.json();
+
+      document.getElementById('total-badge').textContent = taches.length + ' tâches';
+
+      const html = taches.map(t => `
+        <div class="tache-item ${t.statut === 'termine' ? 'tache-termine' : ''}"
+             onclick="toggleTache(${t.id}, '${t.statut}')">
+          <div class="tache-status status-${t.statut}"></div>
+          <div class="tache-titre">${t.titre}</div>
+          <span class="priorite-badge p-${t.priorite}">${t.priorite}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('taches-list').innerHTML = html || '<div style="color:var(--muted); font-size:0.85rem;">Aucune tâche</div>';
+    } catch(e) {
+      console.error('Erreur tâches', e);
+    }
+  }
+
+  // Ajouter une tâche
+  async function addTache() {
+    const titre = document.getElementById('new-tache').value.trim();
+    const priorite = document.getElementById('new-priorite').value;
+    if (!titre) return;
+
+    await fetch('/api/taches', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ titre, priorite })
+    });
+
+    document.getElementById('new-tache').value = '';
+    loadTaches();
+    loadStats();
+  }
+
+  // Changer statut tâche
+  async function toggleTache(id, statut) {
+    const nextStatut = statut === 'a_faire' ? 'en_cours' : statut === 'en_cours' ? 'termine' : 'a_faire';
+    await fetch('/api/taches/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ statut: nextStatut })
+    });
+    loadTaches();
+    loadStats();
+  }
+
+  // Charger messages chat
+  async function loadMessages() {
+    try {
+      const res = await fetch('/api/messages');
+      const msgs = await res.json();
+
+      document.getElementById('msg-count').textContent = msgs.length + ' msg';
+
+      if (msgs.length === 0) return;
+
+      const html = msgs.map(m => `
+        <div class="chat-msg">
+          <div class="chat-msg-header">
+            <span class="chat-auteur">${m.auteur}</span>
+            <span class="chat-heure">${m.heure}</span>
+          </div>
+          <div class="chat-texte">${m.texte}</div>
+          <div class="chat-ip">depuis ${m.ip}</div>
+        </div>
+      `).join('');
+
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = html;
+      container.scrollTop = container.scrollHeight;
+    } catch(e) {}
+  }
+
+  // Envoyer un message
+  async function sendMsg() {
+    const auteur = document.getElementById('chat-name').value.trim() || 'Anonyme';
+    const texte = document.getElementById('chat-msg').value.trim();
+    if (!texte) return;
+
+    await fetch('/api/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ auteur, texte })
+    });
+
+    document.getElementById('chat-msg').value = '';
+    loadMessages();
+  }
+
+  // Actualisation automatique
+  loadStats();
+  loadTaches();
+  loadMessages();
+
+  setInterval(loadStats, 3000);
+  setInterval(loadMessages, 2000);
+</script>
+
+</body>
+</html>
